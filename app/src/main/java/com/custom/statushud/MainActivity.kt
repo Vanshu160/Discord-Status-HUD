@@ -553,6 +553,34 @@ private fun SettingsCard(prefs: Prefs, running: Boolean) {
             restore = it
             prefs.restoreOnBoot = it
         }
+        val pm = ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        var unrestricted by remember { mutableStateOf(pm.isIgnoringBatteryOptimizations(ctx.packageName)) }
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            // Re-check when coming back from the system dialog / settings screen.
+            val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+                if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) unrestricted = pm.isIgnoringBatteryOptimizations(ctx.packageName)
+            }
+            val lo = (ctx as? androidx.lifecycle.LifecycleOwner)?.lifecycle
+            lo?.addObserver(obs)
+            onDispose { lo?.removeObserver(obs) }
+        }
+        if (!unrestricted) {
+            Text(stringResource(R.string.bg_hint), fontSize = 12.sp, color = Dc.muted)
+            Button(
+                onClick = {
+                    runCatching {
+                        ctx.startActivity(
+                            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)),
+                        )
+                    }.onFailure {
+                        runCatching { ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.bg_allow)) }
+        } else {
+            Text(stringResource(R.string.bg_ok), fontSize = 12.sp, color = Dc.neon)
+        }
         if (Build.VERSION.SDK_INT >= 33) {
             TextButton(onClick = { requestTile(ctx) }) { Text(stringResource(R.string.add_tile)) }
         } else {

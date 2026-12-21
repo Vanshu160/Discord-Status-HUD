@@ -142,4 +142,7 @@
     <string name="hud_waiting_music">Жду музыку…</string>
     <string name="discord_preview">Предпросмотр Discord</string>
     <string name="relogin">Войти снова</string>
+    <string name="bg_hint">Некоторые телефоны останавливают приложения, смахнутые из недавних. Разреши работу в фоне без ограничений, чтобы HUD не выключался.</string>
+    <string name="bg_allow">Разрешить фон</string>
+    <string name="bg_ok">Фон разрешён</string>
 </resources>

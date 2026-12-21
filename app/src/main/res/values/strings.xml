@@ -142,4 +142,7 @@
     <string name="hud_waiting_music">Waiting for music…</string>
     <string name="discord_preview">Discord preview</string>
     <string name="relogin">Sign in again</string>
+    <string name="bg_hint">Some phones stop apps that are swiped from recents. Allow unrestricted background use so the HUD keeps running. Also lock the app in recents and enable auto-start in your phone\'s settings if it has them.</string>
+    <string name="bg_allow">Allow background use</string>
+    <string name="bg_ok">Background use allowed</string>
 </resources>
