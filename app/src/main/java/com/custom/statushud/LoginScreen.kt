@@ -209,6 +209,13 @@ private fun DiscordLoginWebView(onToken: (String) -> Unit) {
         }
         AndroidView(
             modifier = Modifier.fillMaxSize(),
+            onRelease = { wv ->
+                // Fully shut the web client down when leaving the login page.
+                wv.stopLoading()
+                wv.loadUrl("about:blank")
+                wv.onPause()
+                wv.destroy()
+            },
             factory = { ctx ->
                 WebView(ctx).apply {
                     webView = this
@@ -272,7 +279,10 @@ private fun DiscordLoginWebView(onToken: (String) -> Unit) {
                                     done = true
                                     // Persist the WebView session (cookies + DOM storage) so Discord
                                     // doesn't see a torn-down login and invalidate the token.
+                                    // Park the page so the Discord web client stops running (and keeping its
+                                    // own gateway session on this token), but keep cookies/storage.
                                     stopLoading()
+                                    loadUrl("about:blank")
                                     CookieManager.getInstance().flush()
                                     onToken(token)
                                 } else {
