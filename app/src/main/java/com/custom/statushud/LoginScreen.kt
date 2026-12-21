@@ -11,6 +11,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -277,12 +278,11 @@ private fun DiscordLoginWebView(onToken: (String) -> Unit) {
                                 val token = parseToken(result)
                                 if (token != null && !done) {
                                     done = true
-                                    // Persist the WebView session (cookies + DOM storage) so Discord
-                                    // doesn't see a torn-down login and invalidate the token.
-                                    // Park the page so the Discord web client stops running (and keeping its
-                                    // own gateway session on this token), but keep cookies/storage.
+                                    // Same as the original app, which works with Discord: wipe the web
+                                    // session once we hold the token (it is saved in Prefs, not here).
                                     stopLoading()
-                                    loadUrl("about:blank")
+                                    WebStorage.getInstance().deleteAllData()
+                                    CookieManager.getInstance().removeAllCookies(null)
                                     CookieManager.getInstance().flush()
                                     onToken(token)
                                 } else {
