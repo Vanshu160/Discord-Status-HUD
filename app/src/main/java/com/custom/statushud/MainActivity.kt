@@ -141,6 +141,12 @@ private fun App(prefs: Prefs) {
             DiscordApi.me(t).onSuccess {
                 prefs.user = it
                 RpcState.user.value = it
+                RpcState.log("Token check on open: accepted by Discord (REST)")
+            }.onFailure { e ->
+                RpcState.log(
+                    if (e is MeError.BadToken) "Token check on open: REJECTED by Discord (REST 401), token is dead"
+                    else "Token check on open: inconclusive (" + ((e as? MeError.Other)?.reason ?: e.message) + ")",
+                )
             }
         }
         EditorScreen(prefs, onLogout = {
