@@ -13,6 +13,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -125,8 +126,24 @@ private fun App(prefs: Prefs) {
     val tokenInvalid by RpcState.tokenInvalid.collectAsStateWithLifecycle()
     // A gateway error never sends the user back to the login screen: only Logout does.
 
+    // "Sign in again" from the rejection card: fetch a fresh token without logging out first.
+    var relogin by remember { mutableStateOf(false) }
+
     val t = token
-    if (t.isNullOrBlank()) {
+    if (relogin && !t.isNullOrBlank()) {
+        BackHandler { relogin = false }
+        LoginScreen { newToken, user ->
+            prefs.token = newToken
+            prefs.user = user
+            RpcState.user.value = user
+            RpcState.tokenInvalid.value = false
+            RpcState.status.value = ""
+            token = newToken
+            relogin = false
+            // Pick up where the user left off: start the HUD with the fresh token.
+            runCatching { PresenceService.start(ctx) }
+        }
+    } else if (t.isNullOrBlank()) {
         LoginScreen { newToken, user ->
             prefs.token = newToken
             prefs.user = user
@@ -143,13 +160,14 @@ private fun App(prefs: Prefs) {
                 RpcState.user.value = it
                 RpcState.log("Token check on open: accepted by Discord (REST)")
             }.onFailure { e ->
+                if (e is MeError.BadToken) RpcState.tokenInvalid.value = true
                 RpcState.log(
                     if (e is MeError.BadToken) "Token check on open: REJECTED by Discord (REST 401), token is dead"
                     else "Token check on open: inconclusive (" + ((e as? MeError.Other)?.reason ?: e.message) + ")",
                 )
             }
         }
-        EditorScreen(prefs, onLogout = {
+        EditorScreen(prefs, onRelogin = { relogin = true }, onLogout = {
             PresenceService.stop(ctx)
             prefs.logout()
             RpcState.user.value = null
@@ -173,7 +191,7 @@ private val statuses = listOf(
 )
 
 @Composable
-private fun EditorScreen(prefs: Prefs, onLogout: () -> Unit) {
+private fun EditorScreen(prefs: Prefs, onRelogin: () -> Unit, onLogout: () -> Unit) {
     val ctx = LocalContext.current
     var c by remember { mutableStateOf(prefs.config) }
     /** What the running service last got, to tell whether "Update" has anything to send. */
@@ -196,7 +214,7 @@ private fun EditorScreen(prefs: Prefs, onLogout: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             HudCard(c, running)
-            ConnectionLine()
+            ConnectionLine(onRelogin)
             var showDiscord by remember { mutableStateOf(false) }
             SectionCard(
                 stringResource(R.string.discord_preview), expanded = showDiscord,
@@ -320,7 +338,8 @@ private fun TopBar(user: DiscordUser?, onLogout: () -> Unit) {
 
 /** "● Connected · 1:12:03 · 0 reconnects", tap for the connection journal. */
 @Composable
-private fun ConnectionLine() {
+private fun ConnectionLine(onRelogin: () -> Unit) {
+    val tokenRejected by RpcState.tokenInvalid.collectAsStateWithLifecycle()
     val running by RpcState.running.collectAsStateWithLifecycle()
     val connected by RpcState.connected.collectAsStateWithLifecycle()
     val status by RpcState.status.collectAsStateWithLifecycle()
@@ -356,6 +375,14 @@ private fun ConnectionLine() {
                 }
             }
             Text(if (open) "▴" else "▾", color = Dc.faint, fontSize = 16.sp)
+        }
+        if (tokenRejected) {
+            Button(
+                onClick = onRelogin,
+                colors = ButtonDefaults.buttonColors(containerColor = Dc.blurple, contentColor = Color.White),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            ) { Text(stringResource(R.string.relogin), fontWeight = FontWeight.Bold) }
         }
         AnimatedVisibility(open) {
             Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
