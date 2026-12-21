@@ -1,0 +1,18 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.kotlin/
+*.apk
+# Signing key: never commit it. CI gets it from repository secrets.
+signing/
+keystore.properties
+*.jks
+*.keystore
+dist/
+
+# Local notes for Claude Code (personal)
+CLAUDE.md

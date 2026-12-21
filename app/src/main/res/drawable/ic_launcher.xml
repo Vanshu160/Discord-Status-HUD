@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- HUD plate -->
+    <path android:fillColor="#0B0E14" android:pathData="M0,0h108v108h-108z" />
+    <!-- Targeting-frame corner brackets (blurple) -->
+    <path android:strokeColor="#5865F2" android:strokeWidth="5" android:strokeLineCap="square"
+        android:pathData="M30,44V30H44 M64,30H78V44 M78,64V78H64 M44,78H30V64" />
+    <!-- Signal arcs -->
+    <path android:strokeColor="#5865F2" android:strokeWidth="3.5" android:strokeLineCap="round"
+        android:pathData="M40,48A20,20 0,0 1,68,48" />
+    <path android:strokeColor="#5865F2" android:strokeWidth="3.5" android:strokeLineCap="round"
+        android:pathData="M46,54A12,12 0,0 1,62,54" />
+    <!-- Live indicator -->
+    <path android:fillColor="#00E676"
+        android:pathData="M54,64m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0" />
+    <path android:fillColor="#3300E676"
+        android:pathData="M54,64m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0" />
+</vector>

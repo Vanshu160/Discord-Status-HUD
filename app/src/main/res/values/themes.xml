@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark from the very first frame, so the app doesn't flash white while Compose starts. -->
+    <style name="Theme.Rpc" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF0B0E14</item>
+        <item name="android:colorBackground">#FF0B0E14</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
